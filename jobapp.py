@@ -376,6 +376,26 @@ def main():
     db.init_db()
     os.makedirs(RESUME_DIR, exist_ok=True)
 
+    # Test proxy connection
+    from config import PROXY_URL
+    if PROXY_URL:
+        logger.info(f"Testing proxy: {PROXY_URL[:25]}...")
+        try:
+            from scrapers import _cf_session
+            session = _cf_session()
+            if session:
+                r = session.get("https://httpbin.org/ip", timeout=15)
+                logger.info(f"Proxy outbound IP: {r.text.strip()}")
+            else:
+                import requests as _req
+                r = _req.get("https://httpbin.org/ip", proxies={"http": PROXY_URL, "https": PROXY_URL}, timeout=15)
+                logger.info(f"Proxy outbound IP: {r.text.strip()}")
+        except Exception as e:
+            logger.error(f"Proxy test FAILED: {e}")
+            tg_send(f"⚠️ Proxy test failed: {str(e)[:200]}")
+    else:
+        logger.warning("PROXY_URL not set — scrapers will use direct connection")
+
     # Initialize Telegram poller
     poller = TelegramPoller()
 

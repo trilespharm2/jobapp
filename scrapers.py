@@ -54,13 +54,17 @@ def _clean_html(text: str) -> str:
 
 
 # ============================================================
-# INDEED — RSS FEEDS (most reliable, no auth)
+# INDEED — HTML SEARCH (RSS feeds are deprecated/blocked)
 # ============================================================
 
 def scrape_indeed(max_per_query: int = 25) -> list:
-    """Scrape Indeed via RSS feeds with proxy support."""
+    """Scrape Indeed search results via curl_cffi with proxy."""
     jobs = []
     session = _cf_session()
+
+    if not session:
+        logger.warning("Indeed scraper requires curl_cffi + proxy")
+        return jobs
 
     for query in SEARCH_QUERIES:
         for location in LOCATIONS:
@@ -69,54 +73,96 @@ def scrape_indeed(max_per_query: int = 25) -> list:
                     "q": query,
                     "l": location,
                     "sort": "date",
-                    "limit": max_per_query,
-                    "fromage": 7,  # last 7 days
+                    "fromage": 7,
                 }
-                url = f"https://www.indeed.com/rss?{urlencode(params)}"
+                url = f"https://www.indeed.com/jobs?{urlencode(params)}"
 
-                if session:
-                    resp = session.get(url, timeout=20)
-                else:
-                    resp = requests.get(url, timeout=20, headers={
-                        "User-Agent": "Mozilla/5.0 (compatible; JobSearchBot/1.0)"
-                    })
+                resp = session.get(url, timeout=25, headers={
+                    "Accept": "text/html,application/xhtml+xml",
+                    "Accept-Language": "en-US,en;q=0.9",
+                })
 
                 if resp.status_code != 200:
-                    logger.warning(f"Indeed RSS {resp.status_code} for {query} in {location}")
+                    logger.warning(f"Indeed {resp.status_code} for {query} in {location}")
                     continue
 
-                root = ET.fromstring(resp.content)
-                for item in root.findall(".//item"):
-                    title = item.findtext("title", "").strip()
-                    link = item.findtext("link", "").strip()
-                    desc = _clean_html(item.findtext("description", ""))
-                    pub_date = item.findtext("pubDate", "")
-                    source_text = item.findtext("source", "")
+                html = resp.text
 
-                    if not link:
-                        continue
+                # Indeed embeds job data in a script tag as JSON
+                json_match = re.search(r'window\.mosaic\.providerData\["mosaic-provider-jobcards"\]\s*=\s*({.*?});', html, re.DOTALL)
+                if json_match:
+                    try:
+                        data = json.loads(json_match.group(1))
+                        results = data.get("metaData", {}).get("mosaicProviderJobCardsModel", {}).get("results", [])
+                        for item in results[:max_per_query]:
+                            title = item.get("title", "")
+                            company = item.get("company", "")
+                            job_loc = item.get("formattedLocation", location)
+                            job_key = item.get("jobkey", "")
+                            snippet = _clean_html(item.get("snippet", ""))
 
-                    # Extract company from source or title
-                    company = source_text or ""
+                            if not job_key:
+                                continue
 
-                    jobs.append({
-                        "job_id": _make_job_id("indeed", link),
-                        "source": "indeed",
-                        "title": title,
-                        "company": company,
-                        "location": location,
-                        "url": link,
-                        "description": desc,
-                        "salary": "",
-                        "date_posted": pub_date,
-                    })
+                            link = f"https://www.indeed.com/viewjob?jk={job_key}"
 
-                time.sleep(2)  # Rate limit
+                            jobs.append({
+                                "job_id": _make_job_id("indeed", link),
+                                "source": "indeed",
+                                "title": title,
+                                "company": company,
+                                "location": job_loc,
+                                "url": link,
+                                "description": snippet,
+                                "salary": item.get("formattedSalarySnippet", ""),
+                                "date_posted": item.get("formattedRelativeTime", ""),
+                            })
+                    except json.JSONDecodeError as e:
+                        logger.warning(f"Indeed JSON parse error: {e}")
+                else:
+                    # Fallback: extract from HTML directly
+                    card_pattern = re.compile(
+                        r'<a[^>]*id="job_([^"]+)"[^>]*>.*?'
+                        r'<span[^>]*>([^<]+)</span>',
+                        re.DOTALL
+                    )
+                    title_pattern = re.compile(
+                        r'class="[^"]*jobTitle[^"]*"[^>]*>.*?<span[^>]*>([^<]+)</span>',
+                        re.DOTALL
+                    )
+                    company_pattern = re.compile(
+                        r'data-testid="company-name"[^>]*>([^<]+)<',
+                        re.DOTALL
+                    )
 
-            except ET.ParseError as e:
-                logger.warning(f"Indeed RSS parse error for {query}: {e}")
+                    job_keys = re.findall(r'data-jk="([^"]+)"', html)
+                    titles = title_pattern.findall(html)
+                    companies = company_pattern.findall(html)
+
+                    for i, jk in enumerate(job_keys[:max_per_query]):
+                        title = titles[i].strip() if i < len(titles) else ""
+                        company = companies[i].strip() if i < len(companies) else ""
+                        link = f"https://www.indeed.com/viewjob?jk={jk}"
+
+                        jobs.append({
+                            "job_id": _make_job_id("indeed", link),
+                            "source": "indeed",
+                            "title": title,
+                            "company": company,
+                            "location": location,
+                            "url": link,
+                            "description": "",
+                            "salary": "",
+                            "date_posted": "",
+                        })
+
+                time.sleep(3)  # Rate limit between requests
+
             except Exception as e:
-                logger.error(f"Indeed scraper error for {query}: {e}")
+                logger.error(f"Indeed scraper error for {query} in {location}: {e}")
+
+    logger.info(f"Indeed: found {len(jobs)} listings")
+    return jobs
 
     logger.info(f"Indeed: found {len(jobs)} listings")
     return jobs
