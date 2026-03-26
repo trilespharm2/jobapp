@@ -58,8 +58,9 @@ def _clean_html(text: str) -> str:
 # ============================================================
 
 def scrape_indeed(max_per_query: int = 25) -> list:
-    """Scrape Indeed via RSS feeds — no auth, no Cloudflare issues."""
+    """Scrape Indeed via RSS feeds with proxy support."""
     jobs = []
+    session = _cf_session()
 
     for query in SEARCH_QUERIES:
         for location in LOCATIONS:
@@ -73,9 +74,12 @@ def scrape_indeed(max_per_query: int = 25) -> list:
                 }
                 url = f"https://www.indeed.com/rss?{urlencode(params)}"
 
-                resp = requests.get(url, timeout=20, headers={
-                    "User-Agent": "Mozilla/5.0 (compatible; JobSearchBot/1.0)"
-                })
+                if session:
+                    resp = session.get(url, timeout=20)
+                else:
+                    resp = requests.get(url, timeout=20, headers={
+                        "User-Agent": "Mozilla/5.0 (compatible; JobSearchBot/1.0)"
+                    })
 
                 if resp.status_code != 200:
                     logger.warning(f"Indeed RSS {resp.status_code} for {query} in {location}")
@@ -345,9 +349,11 @@ def scrape_monster(max_per_query: int = 25) -> list:
     session = _cf_session()
 
     if not session:
-        # Fall back to requests
+        # Fall back to requests with proxy
         session = requests.Session()
         session.headers.update({"User-Agent": "Mozilla/5.0"})
+        if PROXY_URL:
+            session.proxies = {"http": PROXY_URL, "https": PROXY_URL}
 
     for query in SEARCH_QUERIES[:5]:
         try:
@@ -417,6 +423,8 @@ def fetch_job_description(url: str, source: str = "") -> str:
     if not session:
         session = requests.Session()
         session.headers.update({"User-Agent": "Mozilla/5.0"})
+        if PROXY_URL:
+            session.proxies = {"http": PROXY_URL, "https": PROXY_URL}
 
     try:
         resp = session.get(url, timeout=25)
