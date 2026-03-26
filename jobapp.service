@@ -1,0 +1,14 @@
+[Unit]
+Description=JobApp — CRA/CTM Job Search Bot
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/jobapp
+EnvironmentFile=/opt/jobapp/.env
+ExecStart=/usr/bin/python3 -u jobapp.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

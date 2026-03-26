@@ -1,0 +1,97 @@
+{
+  "name": "Thomas Olowu",
+  "email": "choiceaffairs@gmail.com",
+  "phone": "",
+  "location": "Frederick, MD",
+  "linkedin": "",
+  "clearance": "",
+
+  "summary": "Senior Clinical Research Associate (CRA) with 7+ years of experience in clinical trial monitoring, site management, and quality assurance across oncology, rare disease, and gene therapy programs. ACRP-CP certified with proven expertise in GCP/ICH compliance, regulatory document management, and cross-functional team collaboration. Experienced in multi-site trial coordination with strong data quality focus, having resolved 2,400+ queries across 18+ sites.",
+
+  "certifications": [
+    "ACRP-CP (Association of Clinical Research Professionals - Certified Professional)",
+    "GCP/ICH Certified"
+  ],
+
+  "education": [
+    {
+      "degree": "Bachelor of Science in Biology",
+      "school": "Towson University",
+      "year": "2017"
+    }
+  ],
+
+  "experience": [
+    {
+      "title": "Senior Clinical Research Associate / Quality Specialist",
+      "company": "Asklepion Pharmaceuticals",
+      "dates": "December 2021 – January 2026",
+      "location": "Remote",
+      "bullets": [
+        "Managed monitoring activities across 18+ clinical sites for oncology and rare disease trials (sickle cell disease, pediatric congenital heart defects)",
+        "Resolved 2,400+ data queries ensuring data integrity and regulatory compliance",
+        "Conducted remote and on-site monitoring visits including SIVs, IMVs, and COVs",
+        "Performed source document verification (SDV) and source data review (SDR)",
+        "Maintained Trial Master File (TMF) completeness and compliance per DIA reference model",
+        "Coordinated with CROs, sponsors, and site staff to ensure protocol adherence",
+        "Developed and implemented corrective and preventive actions (CAPAs)",
+        "Reviewed and approved regulatory documents including informed consent forms and IRB submissions",
+        "Built custom operational dashboards integrating EDC, eTMF, and IRT API data feeds for real-time trial oversight",
+        "Conducted internal quality audits of clinical documentation and processes"
+      ]
+    },
+    {
+      "title": "GMP Specialist II",
+      "company": "Advanced BioScience Laboratories (ABL)",
+      "dates": "April 2018 – December 2021",
+      "location": "Rockville, MD",
+      "bullets": [
+        "Supported GMP manufacturing operations for viral vector and cell therapy products",
+        "Reviewed and approved batch production records and in-process testing documentation",
+        "Conducted in-process quality audits ensuring compliance with 21 CFR 210/211 and ICH Q7",
+        "Managed raw material release testing and certificate of analysis review",
+        "Participated in deviation investigations and CAPA implementation",
+        "Supported regulatory inspections and prepared documentation packages for FDA audits",
+        "Trained manufacturing personnel on GMP procedures and documentation requirements",
+        "Maintained quality systems including change control, document management, and training records"
+      ]
+    }
+  ],
+
+  "skills": {
+    "clinical": [
+      "Site Monitoring (SIV, IMV, COV)",
+      "Source Document Verification (SDV/SDR)",
+      "Protocol Compliance & Deviation Management",
+      "Informed Consent Process",
+      "IRB/IEC Submissions",
+      "Safety Reporting (SAE/SUSAR)",
+      "Trial Master File (TMF) Management",
+      "CAPA Implementation",
+      "Risk-Based Monitoring (RBM)"
+    ],
+    "regulatory": [
+      "ICH-GCP (E6 R2)",
+      "21 CFR Parts 11, 50, 54, 56, 312",
+      "21 CFR 210/211 (GMP)",
+      "21 CFR 600/1271",
+      "ICH Q5A, Q7, Q9, Q10"
+    ],
+    "therapeutic": [
+      "Oncology (TNBC, B-ALL, CAR-T)",
+      "Hematology (Sickle Cell Disease)",
+      "Pediatric (Congenital Heart Defects)",
+      "Gene Therapy / Viral Vector",
+      "Rare Disease"
+    ],
+    "systems": [
+      "EDC (Medidata Rave, Oracle Clinical, REDCap)",
+      "eTMF (Veeva Vault, MasterControl)",
+      "CTMS (Oracle Siebel, Medidata)",
+      "IRT/IXRS Systems",
+      "SAS (Basic)",
+      "Python",
+      "Microsoft Office Suite"
+    ]
+  }
+}
